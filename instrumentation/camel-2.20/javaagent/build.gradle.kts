@@ -127,9 +127,11 @@ testing.suites {
       implementation("io.opentelemetry.contrib:opentelemetry-aws-xray-propagator")
     }
   }
+}
 
-  executions("test") {
-    configureEach {
+testing.executions {
+  suite("test") {
+    allExecutions {
       if (otelProps.denyUnsafe) {
         enabled = false
       }
@@ -140,11 +142,11 @@ testing.suites {
       jvmArgs("-XX:+IgnoreUnrecognizedVMOptions")
     }
 
-    register("Experimental") {
+    execution("Experimental") {
       telemetryConfig("otel.instrumentation.camel.experimental-span-attributes", "true")
     }
 
-    register("SpanKindBasedSuppression") {
+    execution("SpanKindBasedSuppression") {
       systemProperty("otel.instrumentation.common.span-suppression-strategy", "span-kind")
       filter {
         includeTestsMatching("*RestCamelTest")
@@ -153,7 +155,7 @@ testing.suites {
       }
     }
 
-    register("ReceiveTelemetry") {
+    execution("ReceiveTelemetry") {
       telemetryConfig(
         "otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled",
         "true",
@@ -163,7 +165,7 @@ testing.suites {
       }
     }
 
-    register("JmsDisabled") {
+    execution("JmsDisabled") {
       jvmArgs("-Dotel.instrumentation.jms.enabled=false")
       systemProperty("testNoLowerMessaging", "true")
       filter {
@@ -173,7 +175,7 @@ testing.suites {
       }
     }
 
-    register("SjmsWithoutCamelJms") {
+    execution("SjmsWithoutCamelJms") {
       classpath =
         classpath.filter {
           !it.name.startsWith("camel-jms-")
@@ -184,7 +186,7 @@ testing.suites {
       }
     }
 
-    register("CamelDisabled") {
+    execution("CamelDisabled") {
       jvmArgs("-Dotel.instrumentation.camel.enabled=false")
       systemProperty("testCamelDisabled", "true")
       filter {
@@ -195,7 +197,7 @@ testing.suites {
       }
     }
 
-    register("AdaptersDisabled") {
+    execution("AdaptersDisabled") {
       jvmArgs("-Dotel.instrumentation.camel-kafka.enabled=false")
       jvmArgs("-Dotel.instrumentation.camel-rabbitmq.enabled=false")
       jvmArgs("-Dotel.instrumentation.camel-aws-sqs.enabled=false")
